@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>생일 축하해요</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400&family=Noto+Sans+KR:wght@200;300&family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;min-height:100%}
+.root{
+  min-height:100vh;background:#f7f0e8;
+  display:flex;flex-direction:column;align-items:center;
+  position:relative;overflow:hidden;
+  padding:3rem 1.5rem 5rem;
+  font-family:'Noto Sans KR',sans-serif;
+}
+canvas.bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+.hanji{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:
+    repeating-linear-gradient(0deg,transparent,transparent 28px,rgba(180,140,90,0.04) 28px,rgba(180,140,90,0.04) 29px),
+    repeating-linear-gradient(90deg,transparent,transparent 28px,rgba(180,140,90,0.04) 28px,rgba(180,140,90,0.04) 29px);
+}
+.content{
+  position:relative;z-index:10;
+  display:flex;flex-direction:column;align-items:center;
+  gap:0;max-width:620px;width:100%;text-align:center;
+}
+.mugung-row{
+  display:flex;gap:clamp(16px,4vw,32px);
+  align-items:center;justify-content:center;
+  animation:riseIn 1.2s 0.3s ease both;
+  margin-bottom:1.6rem;
+}
+.taegeuk-wrap{animation:riseIn 1.4s 0.6s ease both;margin-bottom:1.6rem}
+.hangul-title{
+  font-family:'Noto Serif KR',serif;font-weight:300;
+  font-size:clamp(44px,11vw,80px);color:#2c1a0e;
+  letter-spacing:0.1em;line-height:1.1;
+  animation:riseIn 1.2s 1s ease both;margin-bottom:0.3rem;
+}
+.roman-sub{
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;
+  font-size:clamp(14px,2.8vw,18px);color:#8a6a40;letter-spacing:0.3em;
+  animation:riseIn 1.2s 1.2s ease both;margin-bottom:2rem;
+}
+.brush-divider{
+  width:120px;height:2px;background:#2c1a0e;
+  margin:0 auto 2rem;
+  animation:brushDraw 1.2s 1.5s ease both;
+  transform-origin:left center;position:relative;
+}
+.brush-divider::before,.brush-divider::after{
+  content:'';position:absolute;top:50%;
+  width:6px;height:6px;background:#c0392b;
+  border-radius:50%;transform:translateY(-50%);
+}
+.brush-divider::before{left:-8px}
+.brush-divider::after{right:-8px}
+@keyframes brushDraw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0% 0 0)}}
+.poem-block{animation:riseIn 1.2s 1.8s ease both;margin-bottom:2.5rem;max-width:480px}
+.poem-line.ko{
+  font-family:'Noto Serif KR',serif;font-weight:300;
+  font-size:clamp(14px,2.8vw,17px);color:#2c1a0e;
+  line-height:2;letter-spacing:0.05em;margin-bottom:0.15rem;
+}
+.poem-line.es{
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;
+  font-size:clamp(13px,2.4vw,15px);color:#8a6a40;
+  line-height:1.7;margin-bottom:1rem;
+}
+.ddeok-scene{
+  animation:riseIn 1.2s 2.2s ease both;margin-bottom:2.5rem;
+  display:flex;gap:clamp(12px,3vw,24px);
+  align-items:flex-end;justify-content:center;
+}
+.ddeok-unit{
+  display:flex;flex-direction:column;align-items:center;gap:0;
+  animation:dBounce var(--db) var(--dd) ease-in-out infinite alternate;
+}
+@keyframes dBounce{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.name-row{
+  display:flex;align-items:center;gap:1.2rem;
+  animation:riseIn 1.2s 2.5s ease both;margin-bottom:1.5rem;
+}
+.name-dot{width:8px;height:8px;background:#c0392b;border-radius:50%}
+.name-text{
+  font-family:'Noto Serif KR',serif;font-weight:400;
+  font-size:clamp(20px,4.5vw,30px);color:#2c1a0e;letter-spacing:0.25em;
+}
+.wish-block{animation:riseIn 1.2s 2.8s ease both;max-width:440px;margin-bottom:2.5rem}
+.wish-ko{
+  font-family:'Noto Serif KR',serif;font-weight:300;
+  font-size:clamp(12px,2.2vw,14px);color:#7a5530;
+  line-height:2.1;letter-spacing:0.08em;margin-bottom:0.8rem;
+}
+.wish-es{
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;
+  font-size:clamp(13px,2.4vw,15px);color:#a0784a;line-height:1.8;
+}
+.seal-wrap{
+  animation:riseIn 1.2s 3.1s ease both, sealGlow 4s 3.5s ease-in-out infinite;
+  margin-bottom:1.5rem;
+}
+@keyframes sealGlow{0%,100%{opacity:0.85}50%{opacity:1}}
+.closing{
+  font-family:'Noto Sans KR',sans-serif;font-weight:200;
+  font-size:clamp(10px,1.8vw,12px);color:#b09070;
+  letter-spacing:0.4em;text-transform:uppercase;
+  animation:riseIn 1.2s 3.4s ease both;
+}
+@keyframes riseIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.petal{
+  position:absolute;pointer-events:none;
+  border-radius:50% 0 50% 0;opacity:0;
+  animation:petalFall var(--pd) var(--py) linear infinite;
+}
+@keyframes petalFall{
+  0%{transform:translateY(-40px) translateX(0) rotate(0deg);opacity:0}
+  5%{opacity:0.7}
+  80%{opacity:0.5}
+  100%{transform:translateY(110vh) translateX(var(--px)) rotate(var(--pr));opacity:0}
+}
+</style>
+</head>
+<body>
+<div class="root" id="root">
+  <canvas class="bg" id="bgc"></canvas>
+  <div class="hanji"></div>
+  <div id="petals"></div>
+
+  <div class="content">
+
+    <div class="mugung-row">
+      <svg width="38" height="38" viewBox="0 0 38 38">
+        <g transform="translate(19,19)">
+          <ellipse cx="0" cy="-11" rx="5.5" ry="8.5" fill="#f9c7d4" stroke="#d4608a" stroke-width="0.8"/>
+          <ellipse cx="0" cy="-11" rx="5.5" ry="8.5" fill="#f9c7d4" stroke="#d4608a" stroke-width="0.8" transform="rotate(72)"/>
+          <ellipse cx="0" cy="-11" rx="5.5" ry="8.5" fill="#f9c7d4" stroke="#d4608a" stroke-width="0.8" transform="rotate(144)"/>
+          <ellipse cx="0" cy="-11" rx="5.5" ry="8.5" fill="#f9c7d4" stroke="#d4608a" stroke-width="0.8" transform="rotate(216)"/>
+          <ellipse cx="0" cy="-11" rx="5.5" ry="8.5" fill="#f9c7d4" stroke="#d4608a" stroke-width="0.8" transform="rotate(288)"/>
+          <circle cx="0" cy="0" r="5.5" fill="#ffd060"/>
+          <circle cx="0" cy="0" r="2.8" fill="#c0392b"/>
+        </g>
+      </svg>
+      <svg width="48" height="48" viewBox="0 0 48 48">
+        <g transform="translate(24,24)">
+          <ellipse cx="0" cy="-13" rx="6.5" ry="10" fill="#f4a8c0" stroke="#c0508a" stroke-width="0.8"/>
+          <ellipse cx="0" cy="-13" rx="6.5" ry="10" fill="#f4a8c0" stroke="#c0508a" stroke-width="0.8" transform="rotate(72)"/>
+          <ellipse cx="0" cy="-13" rx="6.5" ry="10" fill="#f4a8c0" stroke="#c0508a" stroke-width="0.8" transform="rotate(144)"/>
+          <ellipse cx="0" cy="-13" rx="6.5" ry="10" fill="#f4a8c0" stroke="#c0508a" stroke-width="0.8" transform="rotate(216)"/>
+          <ellipse cx="0" cy="-13" rx="6.5" ry="10" fill="#f4a8c0" stroke="#c0508a" stroke-width="0.8" transform="rotate(288)"/>
+          <circle cx="0" cy="0" r="7" fill="#ffd060"/>
+          <circle cx="0" cy="0" r="3.5" fill="#c0392b"/>
+        </g>
+      </svg>
+      <svg width="38" height="38" viewBox="0 0 38 38">
+        <g transform="translate(19,19)">
+          <ellipse cx="0" cy="-11" rx="5.5" ry="8.5" fill="#f9c7d4" stroke="#d4608a" stroke-width="0.8"/>
+          <ellipse cx="0" cy="-11" rx="5.5" ry="8.5" fill="#f9c7d4" stroke="#d4608a" stroke-width="0.8" transform="rotate(72)"/>
+          <ellipse cx="0" cy="-11" rx="5.5" ry="8.5" fill="#f9c7d4" stroke="#d4608a" stroke-width="0.8" transform="rotate(144)"/>
+          <ellipse cx="0" cy="-11" rx="5.5" ry="8.5" fill="#f9c7d4" stroke="#d4608a" stroke-width="0.8" transform="rotate(216)"/>
+          <ellipse cx="0" cy="-11" rx="5.5" ry="8.5" fill="#f9c7d4" stroke="#d4608a" stroke-width="0.8" transform="rotate(288)"/>
+          <circle cx="0" cy="0" r="5.5" fill="#ffd060"/>
+          <circle cx="0" cy="0" r="2.8" fill="#c0392b"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="taegeuk-wrap">
+      <svg width="90" height="90" viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="45" cy="45" r="42" fill="#fdf6ec" stroke="#2c1a0e" stroke-width="1.5"/>
+        <path d="M45,3 A42,42 0 0,1 45,87 A21,21 0 0,1 45,45 A21,21 0 0,1 45,3 Z" fill="#c0392b"/>
+        <path d="M45,3 A42,42 0 0,0 45,87 A21,21 0 0,0 45,45 A21,21 0 0,1 45,3 Z" fill="#1a3a6b"/>
+        <circle cx="45" cy="24" r="10.5" fill="#fdf6ec"/>
+        <circle cx="45" cy="66" r="10.5" fill="#2c1a0e"/>
+        <circle cx="45" cy="24" r="3.5" fill="#c0392b"/>
+        <circle cx="45" cy="66" r="3.5" fill="#fdf6ec"/>
+        <circle cx="45" cy="45" r="42" fill="none" stroke="#2c1a0e" stroke-width="1.5"/>
+        <g stroke="#2c1a0e" stroke-width="2" stroke-linecap="round">
+          <line x1="6"  y1="22" x2="22" y2="22"/>
+          <line x1="6"  y1="28" x2="22" y2="28"/>
+          <line x1="6"  y1="34" x2="22" y2="34"/>
+          <line x1="68" y1="22" x2="84" y2="22"/>
+          <line x1="68" y1="28" x2="84" y2="28"/>
+          <line x1="68" y1="34" x2="84" y2="34"/>
+          <line x1="6"  y1="56" x2="22" y2="56"/>
+          <line x1="6"  y1="62" x2="22" y2="62"/>
+          <line x1="6"  y1="68" x2="22" y2="68"/>
+          <line x1="68" y1="56" x2="84" y2="56"/>
+          <line x1="68" y1="59" x2="84" y2="59"/>
+          <line x1="68" y1="62" x2="84" y2="62"/>
+          <line x1="68" y1="65" x2="84" y2="65"/>
+          <line x1="68" y1="68" x2="84" y2="68"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="hangul-title">생일<br>축하해요</div>
+    <div class="roman-sub">saengil chukha haeyo</div>
+    <div class="brush-divider"></div>
+
+    <div class="poem-block">
+      <p class="poem-line ko">봄날의 꽃처럼 피어나는 날</p>
+      <p class="poem-line es">como la flor que florece en un día de primavera</p>
+      <p class="poem-line ko">당신의 존재가 세상을 밝힙니다</p>
+      <p class="poem-line es">tu presencia ilumina el mundo entero</p>
+      <p class="poem-line ko">오늘 이 특별한 날을 축하하며</p>
+      <p class="poem-line es">celebrando este día tan singular</p>
+    </div>
+
+    <div class="ddeok-scene" id="ddeok-scene"></div>
+
+    <div class="name-row">
+      <div class="name-dot"></div>
+      <div class="name-text">소중한 그대에게</div>
+      <div class="name-dot"></div>
+    </div>
+
+    <div class="wish-block">
+      <p class="wish-ko">
+        행복이 당신 곁에 항상 머물기를 바랍니다<br>
+        따뜻한 마음으로 이 날을 기억해주세요<br>
+        오늘도, 내일도, 언제나 건강하시길
+      </p>
+      <p class="wish-es">
+        Querida Zam<br>
+        que la felicidad permanezca siempre a tu lado,<br>
+        que recuerdes este día con el corazón cálido,<br>
+        hoy, mañana y siempre —— con profundo cariño - B.
+      </p>
+    </div>
+
+    <div class="seal-wrap">
+      <svg width="64" height="64" viewBox="0 0 64 64">
+        <rect x="2" y="2" width="60" height="60" rx="4" fill="#c0392b"/>
+        <rect x="6" y="6" width="52" height="52" rx="2" fill="none" stroke="#fdf6ec" stroke-width="1"/>
+        <text x="32" y="42" text-anchor="middle" font-family="Noto Serif KR,serif" font-size="26" fill="#fdf6ec" font-weight="400">福</text>
+      </svg>
+    </div>
+
+    <div class="closing">당신처럼 특별한 하루가 되길 바라요</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const canvas = document.getElementById('bgc');
+  const ctx = canvas.getContext('2d');
+
+  function resizeBg(){
+    canvas.width  = canvas.offsetWidth  || window.innerWidth;
+    canvas.height = canvas.offsetHeight || window.innerHeight;
+    drawBg();
+  }
+
+  function drawBg(){
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = '#f7f0e8';
+    ctx.fillRect(0,0,W,H);
+    [
+      [W*.1,  H*.1,  W*.35, 'rgba(220,180,130,0.06)'],
+      [W*.9,  H*.85, W*.4,  'rgba(192,57,43,0.04)'],
+      [W*.5,  H*.5,  W*.5,  'rgba(26,58,107,0.03)']
+    ].forEach(([x,y,r,c])=>{
+      const g = ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0, c);
+      g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,W,H);
+    });
+  }
+
+  window.addEventListener('resize', resizeBg);
+  window.addEventListener('load',   resizeBg);
+  resizeBg();
+
+  const scene = document.getElementById('ddeok-scene');
+  const configs = [
+    {colors:['#d4608a','#f9e8f0','#5b8a3c','#ffd060'], label:'딸기떡'},
+    {colors:['#1a3a6b','#9bbce0','#fdf6ec','#c0392b'], label:'블루떡'},
+    {colors:['#5b8a3c','#c8e89a','#fdf6ec','#ffd060','#c0392b'], label:'쑥떡'},
+    {colors:['#c0392b','#f9c7c7','#fdf6ec','#1a3a6b'], label:'홍떡'},
+  ];
+
+  configs.forEach((cfg, i) => {
+    const unit = document.createElement('div');
+    unit.className = 'ddeok-unit';
+    unit.style.setProperty('--db', (0.9 + Math.random()*0.5) + 's');
+    unit.style.setProperty('--dd', (i * 0.18) + 's');
+
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    const layerH = 11;
+    const W2 = 44;
+    const totalH = cfg.colors.length * layerH + 20;
+    svg.setAttribute('viewBox', `0 0 ${W2} ${totalH}`);
+    svg.setAttribute('width',  W2);
+    svg.setAttribute('height', totalH);
+
+    cfg.colors.forEach((col, j) => {
+      const lw = W2 - j * 3;
+      const lx = (W2 - lw) / 2;
+      const ly = j * layerH;
+      const rect = document.createElementNS(ns, 'rect');
+      rect.setAttribute('x', lx);
+      rect.setAttribute('y', ly);
+      rect.setAttribute('width', lw);
+      rect.setAttribute('height', layerH - 1);
+      rect.setAttribute('rx', '3');
+      rect.setAttribute('fill', col);
+      rect.setAttribute('stroke', 'rgba(0,0,0,0.08)');
+      rect.setAttribute('stroke-width', '0.5');
+      svg.appendChild(rect);
+    });
+
+    const plate = document.createElementNS(ns, 'ellipse');
+    plate.setAttribute('cx', W2 / 2);
+    plate.setAttribute('cy', cfg.colors.length * layerH + 8);
+    plate.setAttribute('rx', W2 / 2 - 2);
+    plate.setAttribute('ry', 5);
+    plate.setAttribute('fill', '#c8a06a');
+    svg.appendChild(plate);
+
+    const lbl = document.createElementNS(ns, 'text');
+    lbl.setAttribute('x', W2 / 2);
+    lbl.setAttribute('y', totalH - 1);
+    lbl.setAttribute('text-anchor', 'middle');
+    lbl.setAttribute('font-family', 'Noto Sans KR, sans-serif');
+    lbl.setAttribute('font-size', '8');
+    lbl.setAttribute('fill', '#8a6a40');
+    lbl.textContent = cfg.label;
+    svg.appendChild(lbl);
+
+    unit.appendChild(svg);
+    scene.appendChild(unit);
+  });
+
+  const petalColors = ['#f9c7d4','#f4a8c0','#fde8f0','#ffd7e8','#f0c0d0'];
+  const pc = document.getElementById('petals');
+  for(let i = 0; i < 22; i++){
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const sz  = 8 + Math.random() * 12;
+    const col = petalColors[Math.floor(Math.random() * petalColors.length)];
+    p.style.cssText = [
+      `width:${sz}px`,
+      `height:${sz}px`,
+      `background:${col}`,
+      `left:${Math.random()*100}%`,
+      `top:-40px`,
+      `--pd:${8 + Math.random()*10}s`,
+      `--py:-${Math.random()*15}s`,
+      `--px:${Math.random()*80 - 40}px`,
+      `--pr:${Math.random()*360}deg`
+    ].join(';');
+    pc.appendChild(p);
+  }
+})();
+</script>
+</body>
+</html>
